@@ -268,6 +268,7 @@ export default function Sidebar({ sidebarOpen, toggleSidebar }) {
           {isMenuExpanded("transactions") && (
             <div className="ml-1 mt-1 pl-2 border-l border-gray-700">
               <NestedItem text="Deposit" to="/transactions/deposit" />
+              <NestedItem text="Crypto Deposits" to="/transactions/crypto-deposits" />
               <NestedItem text="Withdrawal" to="/transactions/withdrawal" />
               <NestedItem text="Upgrade Invoice" to="/transactions/upgrade-invoice" />
               <NestedItem text="Other Invoice" to="/transactions/other-invoice" />

@@ -35,7 +35,8 @@ import MiningBoosters from './pages/mining/MiningBoosters';
 import MiningAnalytics from './pages/mining/MiningAnalytics';
 import MiningUserStats from './pages/mining/MiningUserStats';
 
-import DepositSettings from './pages/settings/DepositSettings';
+import DepositSystems from './pages/settings/DepositSystems';
+import { CryptoDeposits } from './products/CryptoAdmin';
 import CurrenciesSettings from './pages/settings/CurrenciesSettings';
 import SiteSettings from './pages/settings/SiteSettings/SiteSettings';
 import WithdrawalSettings from './pages/settings/WithdrawalSettings';
@@ -83,8 +84,8 @@ function App() {
 
           {/* Settings */}
           <Route path="settings">
-            <Route index element={<DepositSettings />} />
-            <Route path="depositsettings" element={<DepositSettings />} />
+            <Route index element={<DepositSystems />} />
+            <Route path="depositsettings" element={<DepositSystems />} />
             <Route path="currency" element={<CurrenciesSettings />} />
             <Route path="sitesettings" element={<SiteSettings />} />
             <Route path="withdrawalsettings" element={<WithdrawalSettings />} />
@@ -173,6 +174,7 @@ function App() {
           <Route path="transactions">
             <Route index element={<Deposit />} />
             <Route path="deposit" element={<Deposit />} />
+            <Route path="crypto-deposits" element={<CryptoDeposits />} />
             <Route path="withdrawal" element={<Withdrawal />} />
             <Route path="upgrade-invoice" element={<UpgradeInvoice />} />
             <Route path="other-invoice" element={<OtherInvoice />} />
