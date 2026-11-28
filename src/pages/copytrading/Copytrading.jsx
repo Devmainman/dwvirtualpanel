@@ -225,7 +225,16 @@ export default function Copytrading() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       if (response.data.success) {
-        setPlatformStats(response.data.stats?.overview || {});
+        const st = response.data.stats || {};
+        setPlatformStats({
+          totalTraders: st.traders ?? 0,
+          activeTraders: st.activeTraders ?? 0,
+          activeCopies: st.activeCopies ?? 0,
+          copiers: st.copiers ?? 0,
+          totalCopiedAmount: st.assetsUnderCopy ?? 0,
+          openMasterTrades: st.openMasterTrades ?? 0,
+          copierPnl: st.copierPnl ?? 0
+        });
       }
     } catch (error) {
       console.error('Error fetching platform stats:', error);
@@ -503,9 +512,9 @@ const handleExecuteAction = async () => {
             <Download size={16} className="mr-2" />
             {exporting ? 'Exporting...' : 'Export'}
           </button>
-          <button className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg flex items-center text-sm">
+          <button type="button" onClick={() => navigate('/copy-trading/copied-trades')} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg flex items-center text-sm">
             <BarChart size={16} className="mr-2" />
-            Analytics
+            Copied trades
           </button>
         </div>
       </div>
@@ -517,7 +526,7 @@ const handleExecuteAction = async () => {
             <div>
               <p className="text-indigo-100 text-sm">Total Traders</p>
               <h3 className="text-white text-2xl font-bold mt-1">{platformStats.totalTraders}</h3>
-              <p className="text-green-400 text-xs mt-1">+12% from last month</p>
+              <p className="text-green-400 text-xs mt-1">{platformStats.activeTraders ?? 0} active · {platformStats.copiers ?? 0} {(platformStats.copiers ?? 0) === 1 ? "copier" : "copiers"}</p>
             </div>
             <Users className="h-10 w-10 text-green-400/50" />
           </div>
@@ -528,7 +537,7 @@ const handleExecuteAction = async () => {
             <div>
               <p className="text-indigo-100 text-sm">Active Copies</p>
               <h3 className="text-white text-2xl font-bold mt-1">{platformStats.activeCopies}</h3>
-              <p className="text-blue-400 text-xs mt-1">{traderStats.activeTraders} active traders</p>
+              <p className="text-blue-400 text-xs mt-1">{platformStats.openMasterTrades ?? 0} trades open now</p>
             </div>
             <Copy className="h-10 w-10 text-blue-400/50" />
           </div>
@@ -539,7 +548,7 @@ const handleExecuteAction = async () => {
             <div>
               <p className="text-indigo-100 text-sm">Total Copied</p>
               <h3 className="text-white text-2xl font-bold mt-1">${(platformStats.totalCopiedAmount || 0).toLocaleString()}</h3>
-              <p className="text-purple-400 text-xs mt-1">Across all traders</p>
+              <p className={`text-xs mt-1 ${(platformStats.copierPnl || 0) >= 0 ? 'text-green-400' : 'text-red-400'}`}>Copier P/L {(platformStats.copierPnl || 0) >= 0 ? '+' : ''}${Number(platformStats.copierPnl || 0).toLocaleString()}</p>
             </div>
             <DollarSign className="h-10 w-10 text-purple-400/50" />
           </div>

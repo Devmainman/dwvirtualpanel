@@ -207,7 +207,6 @@ export default function Sidebar({ sidebarOpen, toggleSidebar }) {
           />
           {isMenuExpanded("trades") && (
             <div className="ml-1 mt-1 pl-2 border-l border-gray-700">
-              <NestedItem text="Active Trades" to="/trades/active" />
               <NestedItem text="Package Trades" to="/trades/packages" />
               <NestedItem text="Live Markets" to="/trades/markets" />
               <NestedItem text="Trade Setting" to="/trades/settings" />

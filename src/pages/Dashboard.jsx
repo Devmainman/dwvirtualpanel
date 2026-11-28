@@ -105,6 +105,7 @@ export default function Dashboard() {
         <div className="bg-[#282F36] rounded-lg border border-[#2F3944] p-4">
           <h3 className="text-sm font-medium text-[#A5AFC4] mb-1">Total Trades</h3>
           <p className="text-xl font-semibold text-[#aab8c5]">{formatNumber(stats.totalTrades)}</p>
+          {stats.tradesByKind && <p className="text-[11px] text-[#7a8696] mt-1">Packages {formatNumber(stats.tradesByKind.packages)} · Live {formatNumber(stats.tradesByKind.live)} · Copy {formatNumber(stats.tradesByKind.copy)} · Bots {formatNumber(stats.tradesByKind.bots)}</p>}
         </div>
         <div className="bg-[#282F36] rounded-lg border border-[#2F3944] p-4">
           <h3 className="text-sm font-medium text-[#A5AFC4] mb-1">Total Deposits</h3>

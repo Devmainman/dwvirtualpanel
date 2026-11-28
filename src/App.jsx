@@ -7,7 +7,6 @@ import FacialVerification from './pages/verification/FacialVerification';
 import AddressVerification from './pages/verification/AddressVerification';
 import Messaging from './pages/Messaging';
 import Browsinghistory from './pages/BrowsingHistory';
-import ActiveTrades from './pages/trades/ActiveTrades';
 import TradeSettings from './pages/trades/TradeSettings';
 import AccountsPackage from './pages/AccountPackage/AccountPackage';
 import PopupForm from './pages/popup/PopupForm';
@@ -145,8 +144,8 @@ function App() {
           <Route path="nfttrading/*" element={<Navigate to="/products" replace />} />
 
           <Route path="trades">
-            <Route index element={<ActiveTrades />} />
-            <Route path="active" element={<ActiveTrades />} />
+            <Route index element={<Navigate to="/trades/packages" replace />} />
+            <Route path="active" element={<Navigate to="/trades/packages" replace />} />
             <Route path="packages" element={<PackageTradesAdmin />} />
             <Route path="markets" element={<MarketsAdmin />} />
             <Route path="settings" element={<TradeSettings />} />
