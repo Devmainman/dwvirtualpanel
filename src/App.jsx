@@ -61,6 +61,7 @@ import RealEstateAdmin from './products/RealEstateAdmin';
 import StakingAdmin from './products/StakingAdmin';
 import StocksAdmin from './products/StocksAdmin';
 import InstrumentsAdmin from './products/InstrumentsAdmin';
+import NftAdmin from './products/NftAdmin';
 import { ColdStorageAdmin, WalletsAdmin } from './products/VaultsCardsWallets';
 import { CardSettings, CardInvoices } from './products/CardSystem';
 import { SmartTraderAdmin, BotInvoices } from './products/SmartTraderAdmin';
@@ -110,6 +111,7 @@ function App() {
             <Route path="staking" element={<StakingAdmin />} />
             <Route path="stocks" element={<StocksAdmin />} />
             <Route path="instruments" element={<InstrumentsAdmin />} />
+            <Route path="nfts" element={<NftAdmin />} />
             <Route path="cold-storage" element={<ColdStorageAdmin />} />
             <Route path="cards" element={<Navigate to="/card-invoices" replace />} />
             <Route path="wallets" element={<WalletsAdmin />} />
@@ -143,7 +145,7 @@ function App() {
           <Route path="messaging" element={<Messaging />} />
           <Route path="browsinghistory" element={<Browsinghistory />} />
 
-          <Route path="nfttrading/*" element={<Navigate to="/products" replace />} />
+          <Route path="nfttrading/*" element={<Navigate to="/products/nfts" replace />} />
 
           <Route path="trades">
             <Route index element={<Navigate to="/trades/packages" replace />} />

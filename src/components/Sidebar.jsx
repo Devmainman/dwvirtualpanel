@@ -154,6 +154,7 @@ export default function Sidebar({ sidebarOpen, toggleSidebar }) {
               <NestedItem text="Staking" to="/products/staking" />
               <NestedItem text="Stocks" to="/products/stocks" />
               <NestedItem text="Tradable markets" to="/products/instruments" />
+              <NestedItem text="NFTs" to="/products/nfts" />
               <NestedItem text="Cold Storage" to="/products/cold-storage" />
               <NestedItem text="Card Settings" to="/card-settings" />
               <NestedItem text="AI Smart Trader" to="/ai-smart-trader" />
