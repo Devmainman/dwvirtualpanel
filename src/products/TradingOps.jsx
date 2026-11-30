@@ -33,7 +33,7 @@ export function MarketsAdmin() {
   const [closing, setClosing] = useState(null);
   const p = useLoad(() => api.get('/admin/ops/market/positions', { params: { page, limit: 25, status } }).then((r) => r.data.data), [page, status]);
   return (
-    <Page title="Live markets" subtitle="Leveraged crypto and forex positions opened from the trading screen." icon={Activity}
+    <Page title="Live markets" subtitle="Leveraged positions (crypto, forex, commodities, indices, bonds, ETFs, futures) opened from the trading screen." icon={Activity}
       actions={<Button variant="secondary" onClick={p.reload}><RefreshCw size={13} />Refresh</Button>}>
       <Tabs value={status} onChange={(s) => { setStatus(s); setPage(1); }} tabs={[{ value: 'open', label: `Open${p.data?.open != null ? ` (${p.data.open})` : ''}` }, { value: 'closed', label: 'Closed' }]} />
       <Card>

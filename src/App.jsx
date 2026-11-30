@@ -60,6 +60,7 @@ import ProductsOverview from './products/ProductsOverview';
 import RealEstateAdmin from './products/RealEstateAdmin';
 import StakingAdmin from './products/StakingAdmin';
 import StocksAdmin from './products/StocksAdmin';
+import InstrumentsAdmin from './products/InstrumentsAdmin';
 import { ColdStorageAdmin, WalletsAdmin } from './products/VaultsCardsWallets';
 import { CardSettings, CardInvoices } from './products/CardSystem';
 import { SmartTraderAdmin, BotInvoices } from './products/SmartTraderAdmin';
@@ -108,6 +109,7 @@ function App() {
             <Route path="real-estate" element={<RealEstateAdmin />} />
             <Route path="staking" element={<StakingAdmin />} />
             <Route path="stocks" element={<StocksAdmin />} />
+            <Route path="instruments" element={<InstrumentsAdmin />} />
             <Route path="cold-storage" element={<ColdStorageAdmin />} />
             <Route path="cards" element={<Navigate to="/card-invoices" replace />} />
             <Route path="wallets" element={<WalletsAdmin />} />

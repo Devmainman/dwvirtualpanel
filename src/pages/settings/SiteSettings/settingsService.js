@@ -1,96 +1,47 @@
+// Site Settings API: GET/POST /api/admin/settings and POST /api/admin/settings/test-email.
 import axios from 'axios';
-import { API_BASE_URL, getAdminApiBaseUrl } from '../../../api/config';
+import { API_BASE_URL } from '../../../api/config';
 
-// Function to get settings
-export const getSettings = async (token) => {
+const auth = (token) => ({ headers: { Authorization: `Bearer ${token}` } });
+const message = (error, fallback) => error?.response?.data?.message || (error?.request && !error?.response ? 'Cannot reach the server. Check your connection and try again.' : fallback);
+
+export async function getSettings(token) {
   try {
-    if (!token) {
-      throw new Error('Authentication token is required');
-    }
-    const adminBaseUrl = await getAdminApiBaseUrl(token);
-    const response = await axios.get(`${adminBaseUrl}/settings`, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    });
-    console.log('Fetched settings:', response.data);
-    return response.data.settings || response.data;
+    const { data } = await axios.get(`${API_BASE_URL}/admin/settings`, auth(token));
+    return data.settings;
   } catch (error) {
-    console.error('Error fetching settings:', {
-      message: error.message,
-      status: error.response?.status,
-      data: error.response?.data
-    });
-    throw error;
+    throw new Error(message(error, 'Could not load settings'));
   }
-};
+}
 
-// Function to save settings
-export const saveSettings = async (settings, token) => {
+/**
+ * Saves only the fields the page edits. `files` may hold { logo, icon } File objects;
+ * with files the request is multipart, otherwise JSON.
+ */
+export async function saveSettings(fields, files, token) {
   try {
-    if (!token) {
-      throw new Error('Authentication token is required');
-    }
-    if (!settings || Object.keys(settings).length === 0) {
-      throw new Error('No settings provided to save');
-    }
-
-    if (settings.websiteUrl) {
-      console.log(`Updating admin path to: ${settings.websiteUrl}`);
-    }
-
-    const formData = new FormData();
-    for (const [key, value] of Object.entries(settings)) {
-      if (value instanceof File) {
-        formData.append(key, value);
-      } else if (value !== undefined && value !== null) {
-        formData.append(key, value);
+    let body = fields;
+    if (files?.logo || files?.icon) {
+      body = new FormData();
+      for (const [k, v] of Object.entries(fields)) {
+        if (v === undefined || v === null) continue;
+        body.append(k, typeof v === 'object' ? JSON.stringify(v) : String(v));
       }
+      if (files.logo) body.append('logo', files.logo);
+      if (files.icon) body.append('icon', files.icon);
     }
-
-    console.log('Saving settings:', Object.fromEntries(formData));
-
-    const adminBaseUrl = await getAdminApiBaseUrl(token);
-    const response = await axios.post(`${adminBaseUrl}/settings`, formData, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'multipart/form-data'
-      }
-    });
-    console.log('Settings saved:', response.data);
-    return response.data;
+    const { data } = await axios.post(`${API_BASE_URL}/admin/settings`, body, auth(token));
+    return data.settings;
   } catch (error) {
-    console.error('Error saving settings:', {
-      message: error.message,
-      status: error.response?.status,
-      data: error.response?.data
-    });
-    throw error;
+    throw new Error(message(error, 'Could not save settings'));
   }
-};
+}
 
-// Function to get current admin path
-export const getAdminPath = async (token) => {
+export async function sendTestEmail(to, token) {
   try {
-    if (!token) {
-      throw new Error('Authentication token is required');
-    }
-    const response = await axios.get(`${API_BASE_URL}/admin/settings`, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    });
-    const settings = response.data.settings || response.data;
-    const adminPath = settings.websiteUrl && /^[a-zA-Z0-9_-]+$/.test(settings.websiteUrl)
-      ? settings.websiteUrl
-      : 'admin';
-    return adminPath;
+    const { data } = await axios.post(`${API_BASE_URL}/admin/settings/test-email`, { to }, auth(token));
+    return data.message;
   } catch (error) {
-    console.error('Error fetching admin path:', {
-      message: error.message,
-      status: error.response?.status,
-      data: error.response?.data
-    });
-    return 'admin';
+    throw new Error(message(error, 'Could not send the test email'));
   }
-};
+}
