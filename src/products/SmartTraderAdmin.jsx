@@ -1,7 +1,7 @@
 // AI Smart Trader (create / edit bots and their trade limits) and
 // Bot Invoices (user subscriptions: approve or reject the payment, watch trades used).
 import { useState } from 'react';
-import { Bot, Plus, Pencil, Check, X, Eye, Ban, RotateCcw, Square, Receipt } from 'lucide-react';
+import { Bot, Plus, Pencil, Check, X, Eye, Ban, RotateCcw, Square, Receipt, Trash2 } from 'lucide-react';
 import {
   useApi, useLoad, useAction, money, num, date, shortDate, who, Page, Card, Badge, Button, Field, inputCls,
   Tabs, SearchBox, Loading, Empty, ErrorBox, Table, Pager, Modal, confirmAction
@@ -28,10 +28,14 @@ function BotForm({ initial, currency, onClose, onSaved }) {
     run('save', () => (initial ? api.put(`/admin/smart-bots/${initial._id}`, body) : api.post('/admin/smart-bots', body)), initial ? 'Bot updated' : 'Bot created')
       .then((r) => { if (r) { onSaved(); onClose(); } });
   };
+  const remove = () => {
+    if (!window.confirm(`Delete ${initial.name}? Users will no longer see it. This cannot be undone.`)) return;
+    run('delete', () => api.delete(`/admin/smart-bots/${initial._id}`), (res) => res.data.message || 'Bot deleted').then((res) => { if (res) { onSaved(); onClose(); } });
+  };
   const n = (k, label, hint) => <Field label={label} hint={hint}><input className={inputCls} inputMode="decimal" value={f[k]} onChange={set(k)} /></Field>;
   return (
     <Modal open wide title={initial ? `Edit ${initial.name}` : 'Create an AI Smart Trader'} onClose={onClose}
-      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button busy={busy === 'save'} onClick={save}><Check size={13} />{initial ? 'Save changes' : 'Create bot'}</Button></>}>
+      footer={<>{initial && <Button variant="danger" className="mr-auto" busy={busy === 'delete'} disabled={!!busy} onClick={remove}><Trash2 size={13} />Delete</Button>}<Button variant="secondary" onClick={onClose}>Cancel</Button><Button busy={busy === 'save'} disabled={!!busy} onClick={save}><Check size={13} />{initial ? 'Save changes' : 'Create bot'}</Button></>}>
       <div className="grid sm:grid-cols-2 gap-3">
         <Field label="Bot name"><input className={inputCls} value={f.name} onChange={set('name')} placeholder="e.g. AI Smart Trader Pro" /></Field>
         <Field label="Strategy"><input className={inputCls} value={f.strategy} onChange={set('strategy')} placeholder="e.g. Trend following" /></Field>

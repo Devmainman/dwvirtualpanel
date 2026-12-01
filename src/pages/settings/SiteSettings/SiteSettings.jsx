@@ -18,15 +18,27 @@ const TABS = [
 // The fields this page owns; nothing else in the settings document is sent back.
 const FIELDS = ['websiteName', 'frontendURL', 'logoutUrl', 'referralCommission', 'defaultThreshold',
   'smtpHost', 'smtpPort', 'smtpEncryption', 'smtpUsername', 'smtpMailFromName', 'smtpMailFromAddress'];
-const SIGNALS = [
-  { key: 'trading', label: 'Live trading', help: 'Signal strength used by each live trade. 0 turns live trading off.' },
-  { key: 'copyTrading', label: 'Copy trading', help: 'Signal strength a user needs to start copying a trader. 0 = no requirement.' },
-  { key: 'mining', label: 'Mining', help: 'Signal strength used each time a user starts mining. 0 = free.' }
-];
+// Products that use signal come from the server (services/signal.js), so new ones appear here
+// automatically. Help text for the few whose rule differs from "used per action, 0 = free".
+const SIGNAL_HELP = {
+  trading: 'Used by each live crypto trade. 0 turns live crypto trading off.',
+  copyTrading: 'Needed to start copying a trader (not used up). 0 = no requirement.',
+  mining: 'Used each time a user starts mining.',
+  tradingPackages: 'Used each time a user starts an investment plan.',
+  aiTrader: 'Used each time a user subscribes to an AI bot.',
+  deposit: 'Used each time a user submits a deposit.',
+  withdrawal: 'Used each time a user requests a withdrawal (on top of each method’s own minimum).',
+  cards: 'Used each time a user requests a card.',
+  rewardClaim: 'Used each time a user claims a reward.',
+  walletConnect: 'Used each time a user connects a wallet.',
+  coldStorage: 'Used each time a user creates a vault.'
+};
+const signalList = (s) => Object.entries(s?.signalFeatures || { trading: 'Live crypto trading', copyTrading: 'Copy trading', mining: 'Mining' })
+  .map(([key, label]) => ({ key, label, help: SIGNAL_HELP[key] || 'Used by each purchase or trade.' }));
 
 const pick = (s) => ({
   ...Object.fromEntries(FIELDS.map((k) => [k, s?.[k] ?? ''])),
-  signalStrength: Object.fromEntries(SIGNALS.map(({ key }) => [key, s?.signalStrength?.[key] ?? 0]))
+  signalStrength: Object.fromEntries(signalList(s).map(({ key }) => [key, s?.signalStrength?.[key] ?? 0]))
 });
 
 const inputCls = 'w-full bg-[#303943] border border-[#3A4451] text-[#E2E8F0] placeholder:text-[#6B7280] p-2 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none';
@@ -57,7 +69,7 @@ function ImagePicker({ title, current, file, onPick, onRemove, removed, hint, sq
           <div className="flex flex-wrap gap-2">
             <label className="inline-flex items-center gap-2 cursor-pointer bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium">
               <Upload className="h-4 w-4" />{src ? 'Replace' : 'Upload'}
-              <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) onPick(f); e.target.value = ''; }} />
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/x-icon,.svg,.ico" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) onPick(f); e.target.value = ''; }} />
             </label>
             {src && (
               <button type="button" onClick={onRemove} className="inline-flex items-center gap-2 bg-[#303943] hover:bg-[#3A4451] text-[#E2E8F0] px-4 py-2 rounded-md text-sm">
@@ -65,7 +77,7 @@ function ImagePicker({ title, current, file, onPick, onRemove, removed, hint, sq
               </button>
             )}
           </div>
-          <p className={hintCls}>{hint} PNG, JPG, WebP or GIF, up to 2 MB.</p>
+          <p className={hintCls}>{hint} PNG, JPG, WebP, GIF, SVG or ICO, up to 2 MB.</p>
           {file && <p className="text-xs text-amber-300">New image selected. Save to apply it.</p>}
           {removed && !file && <p className="text-xs text-amber-300">Will be removed when you save.</p>}
         </div>
@@ -221,9 +233,9 @@ const SiteSettings = () => {
 
       {tab === 'signal' && (
         <SettingCard title="Signal strength" icon={<Signal className="h-5 w-5 text-teal-400" />}>
-          <p className="text-sm text-[#9CA3AF] mb-5">Each user has a signal strength from 0% to 100%. These values set how much each product uses.</p>
+          <p className="text-sm text-[#9CA3AF] mb-5">Each user has a signal strength from 0% to 100%, raised with signal packages. Set how much each action uses; 0 makes it free. Users without enough signal are told how much they need.</p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {SIGNALS.map(({ key, label, help }) => (
+            {signalList(saved).map(({ key, label, help }) => (
               <Field key={key} label={`${label} (%)`} hint={help}>
                 <input type="number" min="0" max="100" step="any" className={inputCls} value={form.signalStrength[key]} onChange={(e) => setSignal(key, e.target.value)} />
               </Field>
