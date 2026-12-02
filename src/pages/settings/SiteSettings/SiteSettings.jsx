@@ -16,7 +16,7 @@ const TABS = [
 ];
 
 // The fields this page owns; nothing else in the settings document is sent back.
-const FIELDS = ['websiteName', 'frontendURL', 'logoutUrl', 'referralCommission', 'defaultThreshold',
+const FIELDS = ['websiteName', 'frontendURL', 'logoutUrl', 'referralCommission',
   'smtpHost', 'smtpPort', 'smtpEncryption', 'smtpUsername', 'smtpMailFromName', 'smtpMailFromAddress'];
 // Products that use signal come from the server (services/signal.js), so new ones appear here
 // automatically. Help text for the few whose rule differs from "used per action, 0 = free".
@@ -210,9 +210,13 @@ const SiteSettings = () => {
               <Field label="Referral commission" hint="Bonus paid for each referred user, in the platform's base currency.">
                 <input type="number" min="0" step="any" className={inputCls} value={form.referralCommission} onChange={(e) => set('referralCommission', e.target.value)} />
               </Field>
-              <Field label="Default max. threshold" hint="Account balance limit for users on the Basic plan, in the base currency.">
-                <input type="number" min="0" step="any" className={inputCls} value={form.defaultThreshold} onChange={(e) => set('defaultThreshold', e.target.value)} />
-              </Field>
+              <div>
+                <p className="block text-sm font-medium text-[#9CA3AF] mb-1">Balance limit for the default package</p>
+                <p className="text-xs text-[#6B7280] leading-relaxed">
+                  Users who haven’t bought a package are limited by the default (Basic) package’s threshold.
+                  Change it in <a href="/accounts-package" className="text-blue-400 hover:underline">Accounts Package</a>, so there is only one place to set it.
+                </p>
+              </div>
             </div>
           </SettingCard>
         </>

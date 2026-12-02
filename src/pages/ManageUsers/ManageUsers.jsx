@@ -3,9 +3,10 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Users, UserCheck, UserX, Wifi, UserPlus, Wallet, Search, X, Mail, Phone, ShieldCheck, MapPin, Fingerprint,
   KeyRound, LogIn, Trash2, Send, Package, Activity, ArrowDownLeft, ArrowUpRight, Lock, Unlock, Ban, CheckCircle2, Bell,
-  Eye, EyeOff, Copy, Eraser
+  Eye, EyeOff, Copy, Eraser, Paperclip, FileText, Image as ImageIcon, FileDown
 } from 'lucide-react';
 import { toast } from '../../lib/toast';
+import GeneratePdfTab from './GeneratePdf';
 import {
   Page, Card, Stat, Button, Field, Toggle, Tabs, Table, Pager, Badge, Modal, inputCls, Loading, ErrorBox, Empty,
   useApi, useLoad, useAction, money, num, date, shortDate, confirmAction
@@ -302,6 +303,23 @@ function MessagesTab({ user }) {
   const api = useApi();
   const { busy, run } = useAction();
   const [m, setM] = useState({ subject: '', message: '', sendEmail: false });
+  const [files, setFiles] = useState([]);
+  const addFiles = (list) => {
+    const picked = [...list].filter((f) => /^(image\/(png|jpe?g|webp|gif)|application\/pdf)$/i.test(f.type));
+    if (picked.length < list.length) toast.error('Only pictures (PNG, JPG, WebP, GIF) and PDFs can be attached');
+    const big = picked.find((f) => f.size > 5 * 1024 * 1024);
+    if (big) toast.error(`${big.name} is larger than 5 MB`);
+    setFiles((cur) => [...cur, ...picked.filter((f) => f.size <= 5 * 1024 * 1024)].slice(0, 5));
+  };
+  const sendMessage = () => run('msg', () => {
+    let body = m;
+    if (files.length) {
+      body = new FormData();
+      body.append('subject', m.subject); body.append('message', m.message); body.append('sendEmail', String(m.sendEmail));
+      files.forEach((f) => body.append('attachments', f, f.name));
+    }
+    return api.post(`/admin/users/${user._id}/send-message`, body).then(() => { setM({ subject: '', message: '', sendEmail: false }); setFiles([]); });
+  }, 'Message sent');
   const lists = useLoad(() => Promise.all([
     api.get('/admin/popup-invoices').then((r) => r.data.invoices || []).catch(() => []),
     api.get('/admin/popup-forms').then((r) => r.data.forms || []).catch(() => []),
@@ -314,9 +332,28 @@ function MessagesTab({ user }) {
       <Section title="Send a message" hint="Appears in the user's inbox and notifications.">
         <Field label="Subject"><input className={inputCls} maxLength={140} value={m.subject} onChange={(e) => setM((s) => ({ ...s, subject: e.target.value }))} /></Field>
         <Field label="Message"><textarea className={`${inputCls} h-auto py-2 min-h-[96px]`} value={m.message} onChange={(e) => setM((s) => ({ ...s, message: e.target.value }))} /></Field>
+        <div>
+          <label className="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-blue-400 hover:text-blue-300">
+            <Paperclip size={13} />Attach pictures or PDFs
+            <input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,application/pdf" className="hidden" onChange={(e) => { addFiles(e.target.files || []); e.target.value = ''; }} />
+          </label>
+          <span className="ml-2 text-[11px] text-[#6B7280]">Up to 5 files, 5 MB each</span>
+          {files.length > 0 && (
+            <ul className="mt-2 space-y-1">
+              {files.map((f, i) => (
+                <li key={`${f.name}-${i}`} className="flex items-center gap-2 rounded-lg bg-[#22282E] border border-[#2F3944] px-2.5 py-1.5 text-xs text-[#DDE3EC]">
+                  {f.type === 'application/pdf' ? <FileText size={13} className="text-red-400 shrink-0" /> : <ImageIcon size={13} className="text-blue-400 shrink-0" />}
+                  <span className="flex-1 truncate">{f.name}</span>
+                  <span className="text-[10px] text-[#8C96A8]">{(f.size / 1024).toFixed(0)} KB</span>
+                  <button type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles((cur) => cur.filter((_, j) => j !== i))} className="text-[#8C96A8] hover:text-red-400"><X size={13} /></button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         <div className="flex items-center justify-between">
           <Toggle checked={m.sendEmail} onChange={(v) => setM((s) => ({ ...s, sendEmail: v }))} label="Also email it" />
-          <Button busy={busy === 'msg'} disabled={!m.subject || !m.message} onClick={() => run('msg', () => api.post(`/admin/users/${user._id}/send-message`, m).then(() => setM({ subject: '', message: '', sendEmail: false })), 'Message sent')}><Send size={12} />Send</Button>
+          <Button busy={busy === 'msg'} disabled={!m.subject || !m.message} onClick={sendMessage}><Send size={12} />Send</Button>
         </div>
       </Section>
       <Section title="Assign a popup" hint="Shown to the user the next time they open the app.">
@@ -379,7 +416,7 @@ function UserDrawer({ userId, onClose, onChanged }) {
               </div>
             </header>
             <div className="px-5 pt-3">
-              <Tabs value={tab} onChange={setTab} tabs={[{ value: 'overview', label: 'Overview' }, { value: 'profile', label: 'Profile' }, { value: 'wallet', label: 'Wallet' }, { value: 'controls', label: 'Controls' }, { value: 'messages', label: 'Messages' }]} />
+              <Tabs value={tab} onChange={setTab} tabs={[{ value: 'overview', label: 'Overview' }, { value: 'profile', label: 'Profile' }, { value: 'wallet', label: 'Wallet' }, { value: 'controls', label: 'Controls' }, { value: 'messages', label: 'Messages' }, { value: 'pdf', label: 'Generate PDF' }]} />
             </div>
             <div key={tab} className="flex-1 overflow-y-auto px-5 pb-6 pk-fade">
               {tab === 'overview' && (ov.loading && !ov.data ? <Loading /> : ov.error ? <ErrorBox message={ov.error} onRetry={ov.reload} /> : <OverviewTab ov={ov.data} user={user} />)}
@@ -387,6 +424,7 @@ function UserDrawer({ userId, onClose, onChanged }) {
               {tab === 'wallet' && <WalletTab user={user} onSaved={refresh} />}
               {tab === 'controls' && <ControlsTab user={user} onSaved={refresh} onDeleted={() => { onChanged(); close(); }} />}
               {tab === 'messages' && <MessagesTab user={user} />}
+              {tab === 'pdf' && <GeneratePdfTab user={user} />}
             </div>
           </>
         )}
