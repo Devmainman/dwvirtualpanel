@@ -78,10 +78,6 @@ export default function TraderTrades() {
   const [actionLoading, setActionLoading] = useState(false);
   
 
-  console.log('Environment:', import.meta.env.MODE);
-console.log('VITE_API_BASE_URL:', import.meta.env.VITE_API_BASE_URL);
-console.log('window._env_?.VITE_API_BASE_URL:', window._env_?.VITE_API_BASE_URL);
-console.log('Final API_BASE_URL:', API_BASE_URL);
 
   // New trade form
   const [newTrade, setNewTrade] = useState({

@@ -1,5 +1,5 @@
-// Build-time env (Vercel/Vite) wins; window._env_ is a legacy runtime override.
-let API_BASE_URL = import.meta.env.VITE_API_BASE_URL || window._env_?.VITE_API_BASE_URL;
+// API address comes from VITE_API_BASE_URL (Vercel project settings, or .env.production).
+let API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 
 // Fallback only for development
