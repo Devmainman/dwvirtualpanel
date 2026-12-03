@@ -1,6 +1,5 @@
 import { useState } from "react";
-import logo from "../assets/logo.svg";
-import useBrand from "../hooks/useBrand";
+import useBrand, { BrandLogo } from "../hooks/useBrand";
 import { Link, useLocation } from "react-router-dom";
 import { 
   X, Home, User, MessageSquare, Repeat, Package, 
@@ -69,7 +68,7 @@ const NestedItem = ({ text, to }) => {
 };
 
 export default function Sidebar({ sidebarOpen, toggleSidebar }) {
-  const brand = useBrand();
+  useBrand(); // titles the browser tab with the site name
   const [expandedMenu, setExpandedMenu] = useState(null);
 
   const toggleMenu = (menuName) => {
@@ -91,11 +90,7 @@ export default function Sidebar({ sidebarOpen, toggleSidebar }) {
       {/* Header */}
       <div className="flex items-center justify-between p-3 h-[65px] flex-shrink-0">
         <div className="flex items-center">
-          <img src={logo} alt="" className="w-8 h-8 mr-2.5" />
-          <div className="leading-tight">
-            <span className="block text-[15px] font-semibold text-white tracking-tight">{brand || "Admin"}</span>
-            <span className="block text-[11px] text-[#A5AFC4]">Admin console</span>
-          </div>
+          <BrandLogo className="w-8 h-8" />
         </div>
         <button className="text-white lg:hidden" onClick={toggleSidebar}>
           <X size={18} />

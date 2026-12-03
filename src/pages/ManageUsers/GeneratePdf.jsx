@@ -103,7 +103,8 @@ function useBrand() {
       const accent = (logo && accentOf(logo.canvas)) || [232, 116, 42];
       // A wide logo already spells the name (a wordmark), so the name isn't printed beside it again.
       const wordmark = !!logo && logo.w / logo.h > 2.2;
-      if (alive) setBrand({ ready: true, name, wordmark, logo: logo && { data: logo.data, w: logo.w, h: logo.h }, watermark: img ? watermarkOf(img, wordmark ? '' : name) : null, accent });
+      // The logo is shown on its own (header and watermark); the name only appears in the footer.
+      if (alive) setBrand({ ready: true, name, wordmark, logo: logo && { data: logo.data, w: logo.w, h: logo.h }, watermark: img ? watermarkOf(img, '') : null, accent });
     })();
     return () => { alive = false; };
   }, []);
@@ -143,14 +144,12 @@ function buildPdf({ brand, user, title, message, date }) {
   decorate();
   let y = M;
 
-  // Header: logo + site name on the left, date on the right.
-  let x = M;
+  // Header: the logo on the left, date on the right.
+  const x = M;
   if (brand.logo) {
     const h = brand.wordmark ? 32 : 30; const w = Math.min(brand.wordmark ? 190 : 160, (brand.logo.w / brand.logo.h) * h);
     doc.addImage(brand.logo.data, 'PNG', x, y - 4, w, (brand.logo.h / brand.logo.w) * w, 'logo', 'FAST');
-    x += w + 10;
   }
-  if (brand.name && !brand.wordmark) { doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.setTextColor(...INK); doc.text(clean(brand.name), x, y + 15); }
   label('Date', W - M, y + 4, 'right');
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...INK); doc.text(clean(date), W - M, y + 19, { align: 'right' });
   y += 44;
