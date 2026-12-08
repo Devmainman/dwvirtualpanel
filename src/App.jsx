@@ -67,6 +67,7 @@ import { CardSettings, CardInvoices } from './products/CardSystem';
 import { SmartTraderAdmin, BotInvoices } from './products/SmartTraderAdmin';
 import { BlogAdmin } from './products/BlogAdmin';
 import { FaqAdmin } from './products/FaqAdmin';
+import SitePagesAdmin from './products/SitePagesAdmin';
 import { RewardsAdmin, RewardInvoices } from './products/RewardsAdmin';
 import { MarketsAdmin, PackageTradesAdmin, MiningCatalogAdmin, NotificationsAdmin } from './products/TradingOps';
 
@@ -161,6 +162,7 @@ function App() {
           <Route path="ai-smart-trader" element={<SmartTraderAdmin />} />
           <Route path="blog" element={<BlogAdmin />} />
           <Route path="faq" element={<FaqAdmin />} />
+          <Route path="site-pages" element={<SitePagesAdmin />} />
           <Route path="rewards" element={<RewardsAdmin />} />
           <Route path="reward-invoices" element={<RewardInvoices />} />
           <Route path="card-invoices" element={<CardInvoices />} />

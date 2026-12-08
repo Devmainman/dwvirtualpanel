@@ -309,6 +309,12 @@ export default function Sidebar({ sidebarOpen, toggleSidebar }) {
           />
 
           <SidebarItem
+            icon={<FileText size={16} />}
+            text="Site pages"
+            to="/site-pages"
+          />
+
+          <SidebarItem
             icon={<Trophy size={16} />}
             text="Trader Rewards"
             to="/rewards"

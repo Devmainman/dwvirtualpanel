@@ -1,7 +1,7 @@
 // Admin → Site Settings: site name and links, logo and icon, signal costs, and email (SMTP).
 // Every field here is read by the platform; GET/POST /api/admin/settings.
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronRight, Save, Globe, Image as ImageIcon, Mail, Signal, Loader2, Send, RotateCcw, Trash2, Upload } from 'lucide-react';
+import { ChevronRight, Save, Globe, Image as ImageIcon, Mail, Signal, Loader2, Send, RotateCcw, Trash2, Upload, Phone, Share2 } from 'lucide-react';
 import { getSettings, saveSettings, sendTestEmail } from './settingsService';
 import SettingCard from './SettingCard';
 import { useAuth } from '../../../context/AuthContext';
@@ -11,13 +11,18 @@ import { toast } from '../../../lib/toast';
 const TABS = [
   { id: 'general', label: 'General', icon: Globe },
   { id: 'branding', label: 'Logo & icon', icon: ImageIcon },
+  { id: 'contact', label: 'Contact & social', icon: Phone },
   { id: 'signal', label: 'Signal strength', icon: Signal },
   { id: 'email', label: 'Email', icon: Mail }
 ];
 
 // The fields this page owns; nothing else in the settings document is sent back.
 const FIELDS = ['websiteName', 'frontendURL', 'logoutUrl', 'referralCommission',
-  'smtpHost', 'smtpPort', 'smtpEncryption', 'smtpUsername', 'smtpMailFromName', 'smtpMailFromAddress'];
+  'smtpHost', 'smtpPort', 'smtpEncryption', 'smtpUsername', 'smtpMailFromName', 'smtpMailFromAddress',
+  'supportEmail', 'supportPhone', 'supportWhatsapp', 'companyAddress',
+  'socialTelegram', 'socialX', 'socialInstagram', 'socialFacebook', 'socialLinkedin', 'socialYoutube'];
+// Social links on the public site (Contact page and footer).
+const SOCIALS = [['socialTelegram', 'Telegram', 'https://t.me/yourchannel'], ['socialX', 'X (Twitter)', 'https://x.com/yourname'], ['socialInstagram', 'Instagram', 'https://instagram.com/yourname'], ['socialFacebook', 'Facebook', 'https://facebook.com/yourpage'], ['socialLinkedin', 'LinkedIn', 'https://linkedin.com/company/yourname'], ['socialYoutube', 'YouTube', 'https://youtube.com/@yourchannel']];
 // Products that use signal come from the server (services/signal.js), so new ones appear here
 // automatically. Help text for the few whose rule differs from "used per action, 0 = free".
 const SIGNAL_HELP = {
@@ -207,7 +212,7 @@ const SiteSettings = () => {
           </SettingCard>
           <SettingCard title="Referrals and limits" icon={<Globe className="h-5 w-5 text-purple-500" />}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Field label="Referral commission" hint="Bonus paid for each referred user, in the platform's base currency.">
+              <Field label="Referral commission" hint="Bonus paid for each referred user, in the platform's base currency. Shown on the public Refer a friend page.">
                 <input type="number" min="0" step="any" className={inputCls} value={form.referralCommission} onChange={(e) => set('referralCommission', e.target.value)} />
               </Field>
               <div>
@@ -217,6 +222,38 @@ const SiteSettings = () => {
                   Change it in <a href="/accounts-package" className="text-blue-400 hover:underline">Accounts Package</a>, so there is only one place to set it.
                 </p>
               </div>
+            </div>
+          </SettingCard>
+        </>
+      )}
+
+      {tab === 'contact' && (
+        <>
+          <SettingCard title="Contact details" icon={<Phone className="h-5 w-5 text-blue-500" />}>
+            <p className="text-sm text-[#9CA3AF] mb-5">Shown on the public Contact page and in the website footer. Leave a field empty to hide it.</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Field label="Support email">
+                <input type="email" className={inputCls} value={form.supportEmail} onChange={(e) => set('supportEmail', e.target.value)} placeholder="support@example.com" />
+              </Field>
+              <Field label="Phone">
+                <input className={inputCls} value={form.supportPhone} onChange={(e) => set('supportPhone', e.target.value)} placeholder="+1 555 010 0100" />
+              </Field>
+              <Field label="WhatsApp number" hint="With country code; the site links to a WhatsApp chat.">
+                <input className={inputCls} value={form.supportWhatsapp} onChange={(e) => set('supportWhatsapp', e.target.value)} placeholder="+1 555 010 0100" />
+              </Field>
+              <Field label="Address">
+                <textarea rows={3} className={inputCls} value={form.companyAddress} onChange={(e) => set('companyAddress', e.target.value)} placeholder={'Street, city\nCountry'} />
+              </Field>
+            </div>
+          </SettingCard>
+          <SettingCard title="Social links" icon={<Share2 className="h-5 w-5 text-purple-500" />}>
+            <p className="text-sm text-[#9CA3AF] mb-5">Full links starting with https://. Each one shows as an icon in the footer and on the Contact page.</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {SOCIALS.map(([k, label, ph]) => (
+                <Field key={k} label={label}>
+                  <input className={inputCls} value={form[k]} onChange={(e) => set(k, e.target.value)} placeholder={ph} />
+                </Field>
+              ))}
             </div>
           </SettingCard>
         </>

@@ -1,7 +1,7 @@
 // Manage Users → a user → "Generate PDF": paste a message, get a branded PDF for that user.
 // Made in the browser (jsPDF), so nothing is stored on the server.
 //
-// Design: a thin accent bar, the site logo and name, the date, who it is for, the title and the
+// Design: a thin accent bar, the site logo, the date, the title and the
 // message. Every page carries a faint logo watermark and a footer with page numbers.
 // The logo is the one uploaded in Site Settings (PNG, JPG, WebP, GIF, SVG or ICO); without one,
 // the bundled mark is used. The accent colour is taken from the logo.
@@ -124,7 +124,7 @@ const BODY = [55, 65, 81];      // text
 const MUTED = [107, 114, 128];  // labels
 const LINE = [229, 231, 235];   // hairlines
 
-function buildPdf({ brand, user, title, message, date }) {
+function buildPdf({ brand, title, message, date }) {
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
@@ -154,20 +154,8 @@ function buildPdf({ brand, user, title, message, date }) {
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...INK); doc.text(clean(date), W - M, y + 19, { align: 'right' });
   y += 44;
   doc.setDrawColor(...LINE); doc.setLineWidth(0.75); doc.line(M, y, W - M, y);
-  y += 30;
-
-  // Who it is for (left) and the account ID (right).
-  const name = user.fullName && user.fullName !== 'Not set' ? user.fullName : [user.firstName, user.lastName].filter(Boolean).join(' ');
-  label('Prepared for', M, y);
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...INK); doc.text(clean(name || user.email), M, y + 17);
-  if (name && user.email) { doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...MUTED); doc.text(clean(user.email), M, y + 32); }
-  if (user.accountId) {
-    const cx = W / 2 + 40;
-    label('Account ID', cx, y);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...INK);
-    doc.text(doc.splitTextToSize(clean(user.accountId), W - M - cx)[0], cx, y + 17);
-  }
-  y += 78;
+  y += 46;
+  // No recipient block: the PDF doesn't show who it was prepared for (no name, email or account ID).
 
   // Title with a short accent rule under it.
   if (title.trim()) {
@@ -218,7 +206,7 @@ function buildPdf({ brand, user, title, message, date }) {
     if (brand.name) doc.text(clean(brand.name), M, H - 34);
     doc.text(`Page ${i} of ${pages}`, W - M, H - 34, { align: 'right' });
   }
-  doc.setProperties({ title: clean(title.trim() || 'Document'), author: clean(brand.name || ''), subject: clean(name || user.email || ''), creator: clean(brand.name || '') });
+  doc.setProperties({ title: clean(title.trim() || 'Document'), author: clean(brand.name || ''), creator: clean(brand.name || '') });
   return doc;
 }
 
@@ -232,7 +220,7 @@ export default function GeneratePdfTab({ user }) {
     const what = (title.trim() || 'document').replace(/[^\w.-]+/g, '-').slice(0, 40);
     return `${who}-${what}-${new Date().toISOString().slice(0, 10)}.pdf`;
   };
-  const make = () => buildPdf({ brand, user, title, message, date });
+  const make = () => buildPdf({ brand, title, message, date });
   const preview = () => {
     try { window.open(make().output('bloburl'), '_blank', 'noopener'); } catch (e) { toast.error(`Could not create the PDF: ${e.message}`); }
   };
@@ -242,7 +230,7 @@ export default function GeneratePdfTab({ user }) {
   const disabled = !message.trim() || !brand.ready;
   return (
     <div className="space-y-3">
-      <p className="text-xs text-[#8C96A8]">Paste the message for {user.firstName || user.email}. The PDF uses your site logo (as a header and a faint watermark on every page), the date, and this user’s name, email and account ID. Start a line with <code className="text-[#C9D1DD]"># </code> for a heading or <code className="text-[#C9D1DD]">- </code> for a bullet point.</p>
+      <p className="text-xs text-[#8C96A8]">Paste the message for {user.firstName || user.email}. The PDF uses your site logo (as a header and a faint watermark on every page) and the date; it doesn’t show the user’s name, email or account ID. Start a line with <code className="text-[#C9D1DD]"># </code> for a heading or <code className="text-[#C9D1DD]">- </code> for a bullet point.</p>
       <Field label="Title"><input className={inputCls} maxLength={140} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Account statement, Notice of approval" /></Field>
       <Field label="Message"><textarea className={`${inputCls} h-auto py-2 min-h-[220px]`} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Paste or type the text that goes in the PDF. Line breaks are kept." /></Field>
       <Field label="Date shown on the PDF"><input className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} /></Field>
