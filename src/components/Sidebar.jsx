@@ -6,7 +6,7 @@ import {
   AlertCircle, FileText, DollarSign, Clipboard,
   LifeBuoy, Settings, ChevronDown, ChevronRight, 
   CreditCard, CheckCircle, MapPin, UserCheck, History, Image,
-  Cpu, Drill, Zap, Award, Users, BarChart, Copy, Bell, LayoutGrid, Newspaper, HelpCircle, Trophy,
+  Cpu, Drill, Zap, Award, Users, BarChart, Copy, Bell, LayoutGrid, Newspaper, HelpCircle, Trophy, MessageSquareQuote,
 } from "lucide-react";
 
 const SidebarItem = ({ icon, text, to, hasChildren = false, expanded = false, onClick }) => {
@@ -312,6 +312,12 @@ export default function Sidebar({ sidebarOpen, toggleSidebar }) {
             icon={<FileText size={16} />}
             text="Site pages"
             to="/site-pages"
+          />
+
+          <SidebarItem
+            icon={<MessageSquareQuote size={16} />}
+            text="Testimonials"
+            to="/testimonials"
           />
 
           <SidebarItem
