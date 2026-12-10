@@ -469,7 +469,20 @@ const fetchPerformanceStats = async () => {
                   <option value="aggressive">Aggressive</option>
                 </select>
               </div>
-              
+
+              <div>
+                <label className="block text-sm font-medium text-[#A5AFC4] mb-2">Trading since</label>
+                <input
+                  type="date"
+                  name="tradingSince"
+                  value={trader.tradingSince ? String(trader.tradingSince).slice(0, 10) : ''}
+                  onChange={handleInputChange}
+                  max={new Date().toISOString().slice(0, 10)}
+                  className="w-full bg-[#1E232A] border border-[#303943] rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 [color-scheme:dark]"
+                />
+                <p className="text-xs text-[#6B7280] mt-1">Shown to users on the trader’s profile. Leave empty to use the date of the first trade.</p>
+              </div>
+
               <div>
                 <label className="block text-sm font-medium text-[#A5AFC4] mb-2">Max Copiers</label>
                 <input
